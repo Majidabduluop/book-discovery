@@ -3,6 +3,9 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+
 
 type SignupFormValues = {
   name: string;
@@ -13,10 +16,28 @@ type SignupFormValues = {
 
 export default function SignupForm() {
   const { register, handleSubmit } = useForm<SignupFormValues>();
+  const router = useRouter();
 
-  function onSubmit(values: SignupFormValues) {
-    console.log(values);
+ async function onSubmit(values: SignupFormValues) {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.auth.signUp({
+    email: values.email,
+    password: values.password,
+    options: {
+      data: {
+        name: values.name,
+      },
+    },
+  });
+
+  if (error) {
+    console.error(error.message);
+    return;
   }
+
+   router.push("/login");
+}
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
